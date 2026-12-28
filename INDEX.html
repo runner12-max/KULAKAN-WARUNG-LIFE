@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warung Life Simulator - Daftar Belanja & Perbandingan Harga</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito untuk nuansa anime/game yang playful dan tajam -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons / Lucide via CDN (SVG inline dipakai untuk keandalan maksimal) -->
+    <style>
+        /* Palet Warna sesuai Logo Warung Life Simulator */
+        :root {
+            --wls-navy-deep: #0F274A;
+            --wls-navy: #1B4379;
+            --wls-blue-light: #2A64A8;
+            --wls-yellow: #FFC800;
+            --wls-orange: #F5820D;
+            --wls-cream: #FFF7D6;
+            --wls-red: #C82B19;
+            --wls-green: #16A34A;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #FFF7D6;
+            background-image: 
+                radial-gradient(rgba(27, 67, 121, 0.08) 2px, transparent 2px),
+                radial-gradient(rgba(245, 130, 13, 0.08) 2px, transparent 2px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            color: var(--wls-navy-deep);
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Efek Teks 3D seperti Logo */
+        .logo-text-warung {
+            color: var(--wls-yellow);
+            text-shadow:
+                -2px -2px 0 var(--wls-navy-deep),
+                 2px -2px 0 var(--wls-navy-deep),
+                -2px  2px 0 var(--wls-navy-deep),
+                 2px  2px 0 var(--wls-navy-deep),
+                 0px  4px 0 var(--wls-orange),
+                 0px  7px 0 var(--wls-navy-deep);
+            letter-spacing: 1px;
+        }
+
+        .logo-text-life {
+            color: var(--wls-cream);
+            text-shadow:
+                -2px -2px 0 var(--wls-navy-deep),
+                 2px -2px 0 var(--wls-navy-deep),
+                -2px  2px 0 var(--wls-navy-deep),
+                 2px  2px 0 var(--wls-navy-deep),
+                 0px  4px 0 var(--wls-red),
+                 0px  7px 0 var(--wls-navy-deep);
+        }
+
+        /* Gaya Kartu Anime / Cel-Shaded */
+        .anime-card {
+            background: #FFFFFF;
+            border: 3px solid var(--wls-navy-deep);
+            box-shadow: 0 6px 0 var(--wls-navy-deep);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .anime-card-sm {
+            background: #FFFFFF;
+            border: 2.5px solid var(--wls-navy-deep);
+            box-shadow: 0 4px 0 var(--wls-navy-deep);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+        }
+
+        .anime-card-sm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--wls-navy-deep);
+        }
+
+        .anime-btn {
+            border: 2.5px solid var(--wls-navy-deep);
+            box-shadow: 0 4px 0 var(--wls-navy-deep);
+            transition: all 0.1s ease;
+        }
+
+        .anime-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--wls-navy-deep);
+        }
+
+        /* Custom Checkbox Anime */
+        .anime-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--wls-navy-deep);
+            border-radius: 10px;
+            background-color: #FFF7D6;
+            cursor: pointer;
+            display: grid;
+            place-content: center;
+            box-shadow: 0 3px 0 var(--wls-navy-deep);
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .anime-checkbox:hover {
+            background-color: #FFE98A;
+        }
+
+        .anime-checkbox:checked {
+            background-color: #22C55E;
+            box-shadow: 0 2px 0 var(--wls-navy-deep);
+            transform: translateY(1px);
+        }
+
+        .anime-checkbox:checked::before {
+            content: "";
+            width: 14px;
+            height: 8px;
+            border-left: 4px solid white;
+            border-bottom: 4px solid white;
+            transform: rotate(-45deg) translate(1px, -1px);
+        }
+
+        /* Animasi Item Tercoret */
+        .item-checked {
+            background-color: #F0FDF4 !important;
+            opacity: 0.78;
+        }
+
+        .item-checked .item-name {
+            text-decoration: line-through;
+            color: #475569;
+        }
+
+        /* Badge Termurah Berkilau */
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .badge-best {
+            animation: pulse-soft 2.2s infinite ease-in-out;
+        }
+
+        /* Animasi Pop-up Modal Disclaimer */
+        @keyframes modal-pop-in {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(16px);
+            }
+            65% {
+                opacity: 1;
+                transform: scale(1.04) translateY(-4px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .animate-pop-in {
+            animation: modal-pop-in 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF7D6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1B4379;
+            border: 2px solid #FFF7D6;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-28">
+
+    <!-- Header Utama dengan Logo 3D Warung Life Simulator & Subjudul -->
+    <header class="bg-[#0F274A] border-b-4 border-[#FFC800] py-7 px-4 shadow-md overflow-hidden">
+        <div class="max-w-5xl mx-auto text-center flex flex-col items-center">
+            <!-- Logo Tipografi 3D SVG yang Meniru Persis Logo Asli -->
+            <div class="relative inline-flex flex-col items-center select-none transform -rotate-2 hover:rotate-0 transition-transform duration-300">
+                <svg viewBox="0 0 640 270" class="w-full max-w-[440px] sm:max-w-[540px] h-auto drop-shadow-[0_10px_0_#071429]" role="img" aria-label="Warung Life Simulator">
+                    <defs>
+                        <!-- Gradasi Kuning ke Oranye untuk kata WARUNG -->
+                        <linearGradient id="gradWarung" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFE600" />
+                            <stop offset="55%" stop-color="#FFC200" />
+                            <stop offset="100%" stop-color="#F5820D" />
+                        </linearGradient>
+                        <!-- Gradasi Krem untuk kata LIFE -->
+                        <linearGradient id="gradLife" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFFDF0" />
+                            <stop offset="100%" stop-color="#FFEBB3" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Bayangan Latar Belakang Navy Gelap (Ekstrusi 3D) -->
+                    <text x="50%" y="128" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="122" letter-spacing="2"
+                          fill="#0A1B33" stroke="#0A1B33" stroke-width="34" stroke-linejoin="round" transform="translate(-8, 12)">WARUNG</text>
+                    <text x="245" y="218" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="108" letter-spacing="3"
+                          fill="#0A1B33" stroke="#0A1B33" stroke-width="32" stroke-linejoin="round" transform="translate(-8, 12)">LIFE</text>
+
+                    <!-- Outline Biru Tua (Border Luar Logo) -->
+                    <text x="50%" y="128" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="122" letter-spacing="2"
+                          fill="#1B4379" stroke="#1B4379" stroke-width="30" stroke-linejoin="round">WARUNG</text>
+                    <text x="245" y="218" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="108" letter-spacing="3"
+                          fill="#1B4379" stroke="#1B4379" stroke-width="28" stroke-linejoin="round">LIFE</text>
+
+                    <!-- Efek 3D Oranye di bawah huruf WARUNG -->
+                    <text x="50%" y="135" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="122" letter-spacing="2"
+                          fill="#D95E00" stroke="#D95E00" stroke-width="6" stroke-linejoin="round">WARUNG</text>
+                    <!-- Teks Utama WARUNG -->
+                    <text x="50%" y="125" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="122" letter-spacing="2"
+                          fill="url(#gradWarung)" stroke="#FFFDF0" stroke-width="2.5" stroke-linejoin="round">WARUNG</text>
+
+                    <!-- Efek 3D Merah di bawah huruf LIFE -->
+                    <text x="245" y="226" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="108" letter-spacing="3"
+                          fill="#C82B19" stroke="#C82B19" stroke-width="6" stroke-linejoin="round">LIFE</text>
+                    <!-- Teks Utama LIFE -->
+                    <text x="245" y="216" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="108" letter-spacing="3"
+                          fill="url(#gradLife)" stroke="#F5820D" stroke-width="2.5" stroke-linejoin="round">LIFE</text>
+
+                    <!-- Kotak Navy untuk kata SIMULATOR (diletakkan paling atas agar tidak tertutup outline) -->
+                    <rect x="352" y="182" width="246" height="62" rx="18" fill="#0F274A" stroke="#1B4379" stroke-width="6" />
+                    <!-- Teks SIMULATOR -->
+                    <text x="475" y="223" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="27" letter-spacing="4"
+                          fill="#FFF7D6">SIMULATOR</text>
+                </svg>
+            </div>
+
+            <!-- Subjudul -->
+            <p class="mt-4 inline-block bg-[#FFC800] text-[#0F274A] font-display text-sm sm:text-base font-bold px-5 py-2 rounded-full border-2 border-[#0F274A] shadow-[0_3px_0_#F5820D]">
+                Checklist Kulakan &amp; Perbandingan Harga Pintar untuk Para Juragan
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+
+        <!-- Dashboard Ringkasan (Progress & Estimasi Harga) -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Kartu Progress Belanja -->
+            <div class="anime-card rounded-2xl p-4 bg-[#1B4379] text-[#FFF7D6] flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="font-display text-lg text-[#FFC800]">Misi Kulakan</span>
+                    <span id="progressText" class="bg-[#0F274A] px-3 py-1 rounded-full text-sm font-black border-2 border-[#FFC800]">0 / 29</span>
+                </div>
+                <div class="mt-3">
+                    <div class="w-full h-5 bg-[#0F274A] rounded-full border-2 border-[#08172E] overflow-hidden p-0.5">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-[#FFC800] to-[#F5820D] rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p id="progressSubtext" class="text-xs font-bold mt-2 text-[#FFF7D6]/90">Ayo ceklis barang yang sudah masuk keranjang!</p>
+                </div>
+            </div>
+
+            <!-- Kartu Rekomendasi Termurah -->
+            <div class="anime-card rounded-2xl p-4 bg-[#FFC800] text-[#0F274A] flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="font-display text-lg">Total Harga Termurah</span>
+                    <span class="text-2xl">🏆</span>
+                </div>
+                <div class="mt-2">
+                    <div id="totalBestPrice" class="font-display text-2xl sm:text-3xl font-bold text-[#0F274A]">Rp 0</div>
+                    <p id="totalSavings" class="text-xs font-extrabold text-[#C82B19] mt-1">Hemat Rp 0 dibanding harga tertinggi!</p>
+                </div>
+            </div>
+
+            <!-- Kartu Ringkasan per Toko (Jika Beli Semua di 1 Tempat) -->
+            <div class="anime-card rounded-2xl p-4 bg-white flex flex-col justify-center space-y-1.5 text-sm font-bold">
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-1.5"><span>🛒</span> Online</span>
+                    <span id="sumOnline" class="font-black text-[#1B4379]">Rp 0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-1.5"><span>🏬</span> Toserba</span>
+                    <span id="sumToserba" class="font-black text-[#F5820D]">Rp 0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-1.5"><span>🏪</span> Grosir Haji Maman</span>
+                    <span id="sumGrosir" class="font-black text-[#16A34A]">Rp 0</span>
+                </div>
+                <div class="border-t-2 border-dashed border-[#0F274A]/20 pt-1 text-[11px] text-slate-500 flex justify-between">
+                    <span>*Total item yang belum/sudah dicentang</span>
+                    <button id="toggleSumMode" class="underline text-[#1B4379] font-extrabold hover:text-[#F5820D]">Semua</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bar Kontrol: Pencarian, Filter, dan Tambah Barang -->
+        <section class="anime-card rounded-2xl p-4 bg-white flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <!-- Input Pencarian -->
+                <div class="relative flex-1">
+                    <input id="searchInput" type="text" placeholder="Cari barang warung (contoh: rinso, galon, mie)..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl border-2 border-[#0F274A] bg-[#FFF7D6]/50 font-bold text-[#0F274A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#FFC800]">
+                    <svg class="w-5 h-5 text-[#0F274A] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                </div>
+                <!-- Tombol Tambah Barang -->
+                <button id="openAddModalBtn" class="anime-btn bg-[#F5820D] hover:bg-[#e07408] text-white font-display text-base px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 whitespace-nowrap">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+                    Tambah Barang
+                </button>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-2" id="filterButtons">
+                    <button data-filter="all" class="filter-btn anime-btn bg-[#0F274A] text-[#FFC800] text-sm font-extrabold px-3.5 py-2 rounded-xl">Semua</button>
+                    <button data-filter="todo" class="filter-btn anime-btn bg-[#FFF7D6] text-[#0F274A] text-sm font-extrabold px-3.5 py-2 rounded-xl">Belum Dibeli</button>
+                    <button data-filter="done" class="filter-btn anime-btn bg-[#FFF7D6] text-[#0F274A] text-sm font-extrabold px-3.5 py-2 rounded-xl">Sudah Dicentang</button>
+                    <button data-filter="grosir" class="filter-btn anime-btn bg-[#FFF7D6] text-[#0F274A] text-sm font-extrabold px-3.5 py-2 rounded-xl">Termurah: H. Maman</button>
+                    <button data-filter="online" class="filter-btn anime-btn bg-[#FFF7D6] text-[#0F274A] text-sm font-extrabold px-3.5 py-2 rounded-xl">Termurah: Online</button>
+                    <button data-filter="toserba" class="filter-btn anime-btn bg-[#FFF7D6] text-[#0F274A] text-sm font-extrabold px-3.5 py-2 rounded-xl">Termurah: Toserba</button>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                    <button id="resetChecksBtn" class="text-xs font-extrabold text-[#C82B19] hover:underline px-2 py-1">Reset Centang</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Legenda Singkat -->
+        <div class="flex flex-wrap items-center justify-between text-xs sm:text-sm font-extrabold px-1 text-[#0F274A]">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-3.5 h-3.5 rounded-full bg-[#22C55E] border-2 border-[#0F274A]"></span>
+                <span>Hijau = Rekomendasi Harga Termurah</span>
+            </div>
+            <span class="text-slate-600">💡 Klik harga toko untuk input jumlah beli • Klik "Edit Harga" untuk ubah harga</span>
+        </div>
+
+        <!-- Notifikasi Pemberitahuan Diskon Aktif -->
+        <div id="discountNoticeBanner" class="hidden anime-card-sm rounded-2xl p-3 bg-[#FEE2E2] border-[#C82B19] flex items-center gap-3 text-xs sm:text-sm font-extrabold text-[#991B1B]">
+            <span class="text-lg flex-shrink-0">🔔</span>
+            <span id="discountNoticeText"></span>
+        </div>
+
+        <!-- Disclaimer Harga & Promo (Klik untuk Pop-up Animasi) -->
+        <button type="button" id="openDisclaimerModalBtn"
+            class="w-full text-left anime-card-sm rounded-2xl p-3.5 bg-[#FFF3CD] border-[#F5820D] hover:bg-[#FFE9A6] flex items-start gap-3 text-xs sm:text-sm font-bold text-[#0F274A] cursor-pointer">
+            <span class="text-xl flex-shrink-0 mt-0.5">📢</span>
+            <div class="leading-snug space-y-1 flex-1">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="font-display text-[#C82B19] uppercase tracking-wide">Disclaimer:</span>
+                    <span class="text-[10px] font-extrabold bg-[#F5820D] text-white px-2 py-0.5 rounded-full">Klik untuk perbesar</span>
+                </div>
+                <p>1. Harga sewaktu waktu bisa berubah</p>
+                <p>2. Ada potongan harga (promo) saat belanja online dan toserba di setiap harinya di akun masing-masing</p>
+                <p>3. Harga yang tertera di toserba hanya per pcs sedangkan belanja di toserba harus per dus dan setiap menambahkan sudah termasuk total isi per barangnya</p>
+            </div>
+        </button>
+
+        <!-- Tombol Interaktif Hari (Senin - Minggu) -->
+        <section class="anime-card-sm rounded-2xl p-3.5 bg-white space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-display text-sm sm:text-base text-[#0F274A]">📅 Pilih Hari Belanja:</span>
+                <span id="storeStatusBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] border-2 border-[#16A34A]">Semua toko buka</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" data-day="senin" class="day-btn anime-btn bg-[#FFF7D6] text-[#0F274A] text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl">Senin</button>
+                <button type="button" data-day="selasa" class="day-btn anime-btn bg-[#FFF7D6] text-[#0F274A] text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl">Selasa</button>
+                <button type="button" data-day="rabu" class="day-btn anime-btn bg-[#FFF7D6] text-[#0F274A] text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl">Rabu</button>
+                <button type="button" data-day="kamis" class="day-btn anime-btn bg-[#FFF7D6] text-[#0F274A] text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl">Kamis</button>
+                <button type="button" data-day="jumat" class="day-btn anime-btn bg-[#FFF7D6] text-[#0F274A] text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl">Jumat</button>
+                <button type="button" data-day="sabtu" class="day-btn anime-btn bg-[#FFF7D6] text-[#0F274A] text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl">Sabtu</button>
+                <button type="button" data-day="minggu" class="day-btn anime-btn bg-[#0F274A] text-[#FFC800] text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl">Minggu</button>
+            </div>
+            <p class="text-[11px] font-bold text-slate-500">
+                *Senin &amp; Rabu: <span class="text-[#C82B19]">Toserba TUTUP</span> • Selasa &amp; Kamis: <span class="text-[#C82B19]">Grosir Haji Maman TUTUP</span>
+            </p>
+        </section>
+
+        <!-- Daftar Barang -->
+        <section id="itemsContainer" class="space-y-3"></section>
+
+        <!-- Empty State saat pencarian tidak ditemukan -->
+        <div id="emptyState" class="hidden anime-card rounded-2xl p-8 bg-white text-center space-y-2">
+            <div class="text-4xl">🔍</div>
+            <p class="font-display text-lg text-[#0F274A]">Barang tidak ditemukan</p>
+            <p class="text-xs font-bold text-slate-500">Coba ubah kata kunci pencarian atau pilih filter lain.</p>
+        </div>
+    </main>
+
+    <!-- Sticky Bottom Bar: Total Barang yang Akan Dibeli -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 bg-[#0F274A] border-t-4 border-[#FFC800] px-4 py-3 shadow-[0_-4px_16px_rgba(15,39,74,0.3)]">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+            <div>
+                <div class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wide text-[#FFC800]">
+                    Total Barang yang Akan Dibeli
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="stickyCheckedTotal" class="font-display text-lg sm:text-2xl font-bold text-[#FFF7D6]">Rp 0</span>
+                    <span id="stickyCheckedCount" class="text-xs font-bold text-[#FFF7D6]/80">0 item dipilih</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="openReceiptBtn" class="anime-btn bg-[#FFC800] hover:bg-[#e6b400] text-[#0F274A] font-display text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                    <span>🧾</span> Detail Struk
+                </button>
+                <button type="button" id="clearCartBtn" class="hidden anime-btn bg-[#C82B19] hover:bg-[#a82213] text-white font-display text-xs sm:text-sm px-3.5 py-2 rounded-xl">
+                    Kosongkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pop-up Struk Belanjaan Anime Style -->
+    <div id="receiptModal" class="fixed inset-0 z-50 hidden bg-[#0F274A]/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="receiptModalContent" class="relative w-full max-w-sm bg-[#FFFDF2] border-4 border-[#0F274A] rounded-3xl shadow-[0_10px_0_#0F274A] overflow-hidden flex flex-col max-h-[85vh]">
+            <!-- Header Struk -->
+            <div class="bg-[#1B4379] px-5 py-4 text-center border-b-4 border-dashed border-[#FFC800] relative">
+                <button type="button" id="closeReceiptModalBtn" class="absolute right-4 top-3 text-[#FFF7D6] hover:text-[#FFC800] font-black text-2xl leading-none">&times;</button>
+                <div class="inline-block bg-[#FFC800] text-[#0F274A] text-[10px] font-black px-2.5 py-0.5 rounded-full border-2 border-[#0F274A] uppercase tracking-wider mb-1">
+                    Struk Kulakan Juragan
+                </div>
+                <h2 class="font-display text-xl text-[#FFF7D6] tracking-wide">WARUNG LIFE</h2>
+                <p id="receiptDayLabel" class="text-[11px] font-extrabold text-[#FFC800] mt-0.5">Hari: Minggu</p>
+            </div>
+
+            <!-- Isi Daftar Barang Struk -->
+            <div id="receiptItemsList" class="p-4 overflow-y-auto space-y-2.5 flex-1 font-bold text-[#0F274A]">
+                <!-- Diisi otomatis via JavaScript -->
+            </div>
+
+            <!-- Total & Footer Struk -->
+            <div class="bg-[#FFF7D6] border-t-4 border-dashed border-[#0F274A] p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="font-display text-sm text-[#0F274A]">TOTAL BELANJA:</span>
+                    <span id="receiptGrandTotal" class="font-display text-xl font-bold text-[#15803D]">Rp 0</span>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" id="closeReceiptBtnBottom" class="anime-btn flex-1 bg-[#1B4379] hover:bg-[#0F274A] text-[#FFC800] font-display py-2 rounded-xl text-sm">
+                        Tutup Struk
+                    </button>
+                </div>
+                <p class="text-center text-[10px] font-extrabold text-slate-500 tracking-wider">
+                    ★ TERIMA KASIH SUDAH KULAKAN, JURAGAN! ★
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pop-up Disclaimer dengan Animasi -->
+    <div id="disclaimerModal" class="fixed inset-0 z-50 hidden bg-[#0F274A]/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="disclaimerModalContent" class="anime-card rounded-3xl w-full max-w-md bg-[#FFF7D6] overflow-hidden">
+            <div class="bg-[#C82B19] px-5 py-4 flex items-center justify-between border-b-4 border-[#FFC800]">
+                <h2 class="font-display text-xl text-[#FFF7D6] flex items-center gap-2">
+                    <span>📢</span> Disclaimer Penting
+                </h2>
+                <button type="button" id="closeDisclaimerModalBtn" class="text-[#FFF7D6] hover:text-[#FFC800] font-black text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-5 space-y-3 text-sm font-bold text-[#0F274A] leading-relaxed">
+                <div class="bg-white border-2 border-[#0F274A] rounded-2xl p-3 flex items-start gap-2.5 shadow-sm">
+                    <span class="bg-[#FFC800] text-[#0F274A] font-display w-6 h-6 rounded-full border-2 border-[#0F274A] flex items-center justify-center flex-shrink-0 text-xs">1</span>
+                    <p>Harga sewaktu waktu bisa berubah</p>
+                </div>
+                <div class="bg-white border-2 border-[#0F274A] rounded-2xl p-3 flex items-start gap-2.5 shadow-sm">
+                    <span class="bg-[#FFC800] text-[#0F274A] font-display w-6 h-6 rounded-full border-2 border-[#0F274A] flex items-center justify-center flex-shrink-0 text-xs">2</span>
+                    <p>Ada potongan harga (promo) saat belanja online dan toserba di setiap harinya di akun masing-masing</p>
+                </div>
+                <div class="bg-white border-2 border-[#0F274A] rounded-2xl p-3 flex items-start gap-2.5 shadow-sm">
+                    <span class="bg-[#FFC800] text-[#0F274A] font-display w-6 h-6 rounded-full border-2 border-[#0F274A] flex items-center justify-center flex-shrink-0 text-xs">3</span>
+                    <p>Harga yang tertera di toserba hanya per pcs sedangkan belanja di toserba harus per dus dan setiap menambahkan sudah termasuk total isi per barangnya</p>
+                </div>
+                <div class="pt-2">
+                    <button type="button" id="okDisclaimerBtn" class="anime-btn w-full bg-[#1B4379] hover:bg-[#0F274A] text-[#FFC800] font-display py-2.5 rounded-xl text-base">
+                        Sip, Paham Juragan!
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pop-up Jumlah Beli -->
+    <div id="buyModal" class="fixed inset-0 z-50 hidden bg-[#0F274A]/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="anime-card rounded-3xl w-full max-w-sm bg-[#FFF7D6] overflow-hidden">
+            <div class="bg-[#1B4379] px-5 py-4 flex items-center justify-between border-b-4 border-[#FFC800]">
+                <h2 id="buyModalTitle" class="font-display text-lg text-[#FFC800]">Input Jumlah Beli</h2>
+                <button type="button" id="closeBuyModalBtn" class="text-[#FFF7D6] hover:text-[#FFC800] font-black text-xl leading-none">&times;</button>
+            </div>
+            <form id="buyItemForm" class="p-5 space-y-4">
+                <div class="text-center bg-white py-2.5 px-3 rounded-xl border-2 border-[#0F274A]">
+                    <p id="buyItemLabel" class="font-display text-lg text-[#0F274A]"></p>
+                    <p id="buyStoreLabel" class="text-xs font-extrabold text-slate-500 mt-0.5"></p>
+                </div>
+                <div>
+                    <label id="buyQtyQuestion" class="block text-sm font-black text-[#0F274A] mb-1.5 text-center">Mau beli berapa pcs nih juragan?</label>
+                    <input id="buyQtyInput" type="number" min="1" value="1" required
+                        class="w-full px-4 py-2.5 rounded-xl border-2 border-[#0F274A] bg-white font-display text-xl text-center text-[#0F274A] focus:outline-none focus:ring-2 focus:ring-[#FFC800]">
+                </div>
+                <div class="bg-[#DCFCE7] border-2 border-[#16A34A] rounded-xl p-3 flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-[#15803D]">Subtotal:</span>
+                    <span id="buySubtotalPreview" class="font-display text-lg font-bold text-[#15803D]">Rp 0</span>
+                </div>
+                <div class="flex gap-3 pt-1">
+                    <button type="button" id="cancelBuyBtn" class="anime-btn flex-1 bg-white text-[#0F274A] font-display py-2.5 rounded-xl">Batal</button>
+                    <button type="submit" class="anime-btn flex-1 bg-[#22C55E] text-white font-display py-2.5 rounded-xl">Masukkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Barang Baru -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden bg-[#0F274A]/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="anime-card rounded-3xl w-full max-w-md bg-[#FFF7D6] overflow-hidden">
+            <div class="bg-[#0F274A] px-5 py-4 flex items-center justify-between border-b-4 border-[#FFC800]">
+                <h2 class="font-display text-xl text-[#FFC800]">Tambah Barang Kulakan</h2>
+                <button id="closeAddModalBtn" class="text-[#FFF7D6] hover:text-[#FFC800] font-black text-xl leading-none">&times;</button>
+            </div>
+            <form id="addItemForm" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-sm font-black text-[#0F274A] mb-1">Nama Barang</label>
+                    <input id="newItemName" type="text" required placeholder="Contoh: Sabun Lifebuoy"
+                        class="w-full px-3.5 py-2 rounded-xl border-2 border-[#0F274A] bg-white font-bold focus:outline-none focus:ring-2 focus:ring-[#FFC800]">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-black text-[#0F274A] mb-1">Satuan</label>
+                        <input id="newItemUnit" type="text" placeholder="cth: pcs / dus / kg" value="pcs"
+                            class="w-full px-3.5 py-2 rounded-xl border-2 border-[#0F274A] bg-white font-bold focus:outline-none focus:ring-2 focus:ring-[#FFC800]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-black text-[#0F274A] mb-1">Ikon Emoji</label>
+                        <input id="newItemEmoji" type="text" value="📦"
+                            class="w-full px-3.5 py-2 rounded-xl border-2 border-[#0F274A] bg-white font-bold text-center focus:outline-none focus:ring-2 focus:ring-[#FFC800]">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-black text-[#1B4379] mb-1">Online (Rp)</label>
+                        <input id="newPriceOnline" type="number" min="0" required placeholder="10000"
+                            class="w-full px-2.5 py-2 rounded-xl border-2 border-[#0F274A] bg-white font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC800]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-[#F5820D] mb-1">Toserba (Rp)</label>
+                        <input id="newPriceToserba" type="number" min="0" required placeholder="11000"
+                            class="w-full px-2.5 py-2 rounded-xl border-2 border-[#0F274A] bg-white font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC800]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-[#16A34A] mb-1">H. Maman (Rp)</label>
+                        <input id="newPriceGrosir" type="number" min="0" required placeholder="9500"
+                            class="w-full px-2.5 py-2 rounded-xl border-2 border-[#0F274A] bg-white font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC800]">
+                    </div>
+                </div>
+                <div class="pt-2 flex gap-3">
+                    <button type="button" id="cancelAddBtn" class="anime-btn flex-1 bg-white text-[#0F274A] font-display py-2.5 rounded-xl">Batal</button>
+                    <button type="submit" class="anime-btn flex-1 bg-[#22C55E] text-white font-display py-2.5 rounded-xl">Simpan Barang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Notifikasi / Toast Kustom (Pengganti alert) -->
+    <div id="toast" class="fixed bottom-24 right-5 z-50 hidden anime-card-sm bg-[#0F274A] text-[#FFC800] px-4 py-3 rounded-2xl font-bold text-sm flex items-center gap-2">
+        <span id="toastIcon">✅</span>
+        <span id="toastMessage">Berhasil!</span>
+    </div>
+
+    <!-- Modal Pop-up Sambutan Awal (Tipografi Anime Style Tanpa Kotak, Klik di Mana Saja untuk Tutup) -->
+    <div id="welcomeModal" class="fixed inset-0 z-[60] bg-[#0F274A]/85 backdrop-blur-sm flex items-center justify-center p-6 cursor-pointer select-none">
+        <div class="animate-pop-in relative max-w-3xl w-full text-center flex flex-col items-center">
+            <h2 class="font-display logo-text-warung text-5xl sm:text-7xl md:text-8xl font-bold leading-none tracking-wide transform -rotate-2">
+                Selamat Datang<br>Para Juragan
+            </h2>
+            <p class="mt-6 font-display logo-text-life text-lg sm:text-2xl md:text-3xl font-bold max-w-2xl leading-snug tracking-wide">
+                Check List dan Bandingan Barang Juragan sebelum membeli
+            </p>
+            <p class="mt-10 text-xs sm:text-sm font-extrabold text-[#FFC800]/90 animate-pulse tracking-widest uppercase">
+                Klik di bagian mana saja untuk mulai
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal Edit Harga -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden bg-[#0F274A]/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="anime-card rounded-3xl w-full max-w-sm bg-[#FFF7D6] overflow-hidden">
+            <div class="bg-[#1B4379] px-5 py-4 flex items-center justify-between border-b-4 border-[#FFC800]">
+                <h2 class="font-display text-lg text-[#FFC800]">Update Harga</h2>
+                <button id="closeEditModalBtn" class="text-[#FFF7D6] hover:text-[#FFC800] font-black text-xl leading-none">&times;</button>
+            </div>
+            <form id="editPriceForm" class="p-5 space-y-4">
+                <p id="editItemLabel" class="font-display text-lg text-[#0F274A] text-center bg-white py-2 rounded-xl border-2 border-[#0F274A]"></p>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-black text-[#1B4379] mb-1">🛒 Harga Online (Rp)</label>
+                        <input id="editOnline" type="number" min="0" required class="w-full px-3.5 py-2 rounded-xl border-2 border-[#0F274A] bg-white font-bold focus:outline-none focus:ring-2 focus:ring-[#FFC800]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-[#F5820D] mb-1">🏬 Harga Toserba (Rp)</label>
+                        <input id="editToserba" type="number" min="0" required class="w-full px-3.5 py-2 rounded-xl border-2 border-[#0F274A] bg-white font-bold focus:outline-none focus:ring-2 focus:ring-[#FFC800]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-[#16A34A] mb-1">🏪 Harga Grosir Haji Maman (Rp)</label>
+                        <input id="editGrosir" type="number" min="0" required class="w-full px-3.5 py-2 rounded-xl border-2 border-[#0F274A] bg-white font-bold focus:outline-none focus:ring-2 focus:ring-[#FFC800]">
+                    </div>
+                </div>
+                <div class="flex gap-3 pt-1">
+                    <button type="button" id="deleteItemBtn" class="anime-btn bg-[#C82B19] text-white font-display px-4 py-2.5 rounded-xl text-sm">Hapus</button>
+                    <button type="submit" class="anime-btn flex-1 bg-[#FFC800] text-[#0F274A] font-display py-2.5 rounded-xl">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data 30 barang sesuai gambar ADU HARGA WARUNG
+        const defaultItems = [
+            // Beli di Toserba (per dus): 21 item
+            { id: 1, name: "Mie rebus", unit: "pcs", emoji: "🍜", online: 2250, toserba: 2050, grosir: 2500, dusIsi: 40, checked: false, discount10: false },
+            { id: 2, name: "Telur", unit: "butir/pcs", emoji: "🥚", online: 1900, toserba: 1750, grosir: 2100, dusIsi: 30, checked: false, discount10: false },
+            { id: 3, name: "Beras 1 kg", unit: "1 kg", emoji: "🍚", online: 12500, toserba: 11400, grosir: 14500, dusIsi: 10, checked: false, discount10: false },
+            { id: 4, name: "Minyak Segitiga Emas 1L", unit: "1 L", emoji: "🛢️", online: 18750, toserba: 18100, grosir: 19700, dusIsi: 12, checked: false, discount10: false },
+            { id: 5, name: "Garam Segitiga Emas", unit: "pcs", emoji: "🧂", online: 2100, toserba: 1900, grosir: 2500, dusIsi: 24, checked: false, discount10: false },
+            { id: 6, name: "Sayuran", unit: "paket", emoji: "🌶️", online: 3750, toserba: 3400, grosir: 4400, dusIsi: 20, checked: false, discount10: false },
+            { id: 7, name: "Rengginang Nenek Sumi", unit: "bungkus", emoji: "🍘", online: 2500, toserba: 2250, grosir: 2900, dusIsi: 20, checked: false, discount10: false },
+            { id: 8, name: "Permen", unit: "pcs", emoji: "🍬", online: 100, toserba: 90, grosir: null, dusIsi: 50, checked: false, discount10: false },
+            { id: 9, name: "Kurma 250 g", unit: "250 g", emoji: "🌴", online: 11250, toserba: 10150, grosir: 13400, dusIsi: 12, checked: false, discount10: false },
+            { id: 10, name: "Es krim", unit: "pcs", emoji: "🍦", online: 2500, toserba: 2300, grosir: 2800, dusIsi: 24, checked: false, discount10: false },
+            { id: 11, name: "Air mineral 600 ml", unit: "600 ml", emoji: "🥤", online: 2100, toserba: 1900, grosir: 2400, dusIsi: 24, checked: false, discount10: false },
+            { id: 12, name: "Granita Cappucino", unit: "cup", emoji: "☕", online: 1500, toserba: 1350, grosir: 1700, dusIsi: 24, checked: false, discount10: false },
+            { id: 13, name: "Minuman soda kaleng", unit: "kaleng", emoji: "🥫", online: 4500, toserba: 4250, grosir: 4700, dusIsi: 24, checked: false, discount10: false },
+            { id: 14, name: "Minuman energi", unit: "kaleng/btl", emoji: "⚡", online: 3800, toserba: 3400, grosir: null, dusIsi: 24, checked: false, discount10: false },
+            { id: 15, name: "Kopi sachet", unit: "sachet", emoji: "☕", online: 800, toserba: 740, grosir: null, dusIsi: 30, checked: false, discount10: false },
+            { id: 16, name: "Sirup botol", unit: "botol", emoji: "🍾", online: 12250, toserba: 11400, grosir: 13600, dusIsi: 12, checked: false, discount10: false },
+            { id: 17, name: "Rinso", unit: "sachet/pcs", emoji: "🧺", online: 800, toserba: 560, grosir: 850, dusIsi: 36, checked: false, discount10: false },
+            { id: 18, name: "Sunlight", unit: "sachet/pcs", emoji: "🍋", online: 1500, toserba: 1350, grosir: 1800, dusIsi: 24, checked: false, discount10: false },
+            { id: 19, name: "Molto", unit: "sachet/pcs", emoji: "🌸", online: 350, toserba: 320, grosir: 400, dusIsi: 36, checked: false, discount10: false },
+            { id: 20, name: "Obat warung", unit: "strip/pcs", emoji: "💊", online: 2250, toserba: 2050, grosir: 2500, dusIsi: 24, checked: false, discount10: false },
+            { id: 21, name: "Makanan kucing", unit: "sachet/pack", emoji: "🐱", online: 5500, toserba: 5050, grosir: 6200, dusIsi: 12, checked: false, discount10: false },
+
+            // Beli di Grosir Haji Maman: 7 item
+            { id: 22, name: "Mie goreng", unit: "pcs", emoji: "🍝", online: 2250, toserba: 2150, grosir: 1900, dusIsi: 40, checked: false, discount10: false },
+            { id: 23, name: "Gula pasir 1/2 kg", unit: "1/2 kg", emoji: "🍚", online: 8100, toserba: 7850, grosir: 7200, dusIsi: 20, checked: false, discount10: false },
+            { id: 24, name: "Ciki", unit: "pcs", emoji: "🍿", online: 1250, toserba: 1200, grosir: 1100, dusIsi: 40, checked: false, discount10: false },
+            { id: 25, name: "Biskuit", unit: "pcs", emoji: "🍪", online: 1750, toserba: 1650, grosir: 1600, dusIsi: 24, checked: false, discount10: false },
+            { id: 26, name: "Susu kotak", unit: "pcs", emoji: "🥛", online: 3100, toserba: 3000, grosir: 2800, dusIsi: 24, checked: false, discount10: false },
+            { id: 27, name: "Granita Teh Tarik", unit: "cup", emoji: "🧋", online: 1500, toserba: 1450, grosir: 1300, dusIsi: 24, checked: false, discount10: false },
+            { id: 28, name: "Wipol", unit: "pouch/pcs", emoji: "🧹", online: 4000, toserba: 3850, grosir: 3500, dusIsi: 12, checked: false, discount10: false },
+
+            // Beli Online: 2 item
+            { id: 29, name: "Galon isi ulang", unit: "galon", emoji: "💧", online: 5500, toserba: null, grosir: null, dusIsi: 1, checked: false, discount10: false },
+            { id: 30, name: "LPG 3 kg", unit: "tabung 3kg", emoji: "🔥", online: 17000, toserba: null, grosir: null, dusIsi: 1, checked: false, discount10: false }
+        ];
+
+        // State aplikasi (in-memory)
+        let items = JSON.parse(JSON.stringify(defaultItems));
+        let currentFilter = 'all';
+        let currentDay = 'minggu';
+        let searchQuery = '';
+        let sumOnlyTodo = false;
+        let editingItemId = null;
+        let toastTimer = null;
+        // Menyimpan daftar barang yang akan dibeli untuk Sticky Bottom Bar
+        let cartItems = [];
+        let pendingBuy = null;
+
+        // Cek status buka/tutup toko berdasarkan hari yang dipilih
+        function getStoreOpenStatus() {
+            const toserbaClosed = currentDay === 'senin' || currentDay === 'rabu';
+            const grosirClosed = currentDay === 'selasa' || currentDay === 'kamis';
+            return { toserbaClosed, grosirClosed };
+        }
+
+        // Format angka ke Rupiah
+        function formatRp(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        // Tampilkan notifikasi toast
+        function showToast(message, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+
+        // Mengambil harga Online efektif (dengan atau tanpa diskon 10%)
+        function getEffectiveOnlinePrice(item) {
+            if (item.online === null || item.online === undefined) return null;
+            const base = Number(item.online);
+            return item.discount10 ? Math.round(base * 0.9) : base;
+        }
+        // Menentukan toko termurah untuk 1 barang (mengabaikan toko yang tidak tersedia / tutup)
+        function getBestStore(item) {
+            const { toserbaClosed, grosirClosed } = getStoreOpenStatus();
+            const available = [];
+            const effectiveOnline = getEffectiveOnlinePrice(item);
+            if (effectiveOnline !== null) available.push({ key: 'online', label: 'Online', price: effectiveOnline });
+            if (!toserbaClosed && item.toserba !== null && item.toserba !== undefined) available.push({ key: 'toserba', label: 'Toserba', price: Number(item.toserba) });
+            if (!grosirClosed && item.grosir !== null && item.grosir !== undefined) available.push({ key: 'grosir', label: 'H. Maman', price: Number(item.grosir) });
+
+            if (available.length === 0) {
+                return { minPrice: 0, maxPrice: 0, bestKey: 'online', bestLabel: '-' };
+            }
+
+            const minPrice = Math.min(...available.map(s => s.price));
+            const maxPrice = Math.max(...available.map(s => s.price));
+            let bestStore = available.find(s => s.price === minPrice);
+
+            // Prioritas label jika seri
+            const grosirBest = available.find(s => s.key === 'grosir' && s.price === minPrice);
+            if (grosirBest) bestStore = grosirBest;
+
+            return { minPrice, maxPrice, bestKey: bestStore.key, bestLabel: bestStore.label };
+        }
+
+        // Render ulang seluruh daftar & ringkasan
+        function render() {
+            const container = document.getElementById('itemsContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            // Filter data
+            const filtered = items.filter(item => {
+                const matchSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+                if (!matchSearch) return false;
+
+                if (currentFilter === 'todo') return !item.checked;
+                if (currentFilter === 'done') return item.checked;
+                if (currentFilter === 'online' || currentFilter === 'toserba' || currentFilter === 'grosir') {
+                    return getBestStore(item).bestKey === currentFilter;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                const { toserbaClosed, grosirClosed } = getStoreOpenStatus();
+                container.innerHTML = filtered.map(item => {
+                    const { minPrice } = getBestStore(item);
+                    const effectiveOnline = getEffectiveOnlinePrice(item);
+                    const hasOnline = effectiveOnline !== null;
+                    const hasToserba = item.toserba !== null && item.toserba !== undefined;
+                    const hasGrosir = item.grosir !== null && item.grosir !== undefined;
+
+                    const isOnlineBest = hasOnline && effectiveOnline === minPrice;
+                    const isToserbaBest = !toserbaClosed && hasToserba && Number(item.toserba) === minPrice;
+                    const isGrosirBest = !grosirClosed && hasGrosir && Number(item.grosir) === minPrice;
+
+                    return `
+                        <div class="anime-card-sm rounded-2xl p-3 sm:p-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-4 ${item.checked ? 'item-checked' : ''}">
+                            <!-- Bagian Kiri: Checkbox + Ikon + Nama -->
+                            <div class="flex items-center gap-3 md:w-[36%] min-w-0">
+                                <input type="checkbox" class="anime-checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck(${item.id})" aria-label="Centang ${item.name}">
+                                <div class="w-11 h-11 rounded-xl bg-[#FFF7D6] border-2 border-[#0F274A] flex items-center justify-center text-2xl flex-shrink-0 shadow-sm">
+                                    ${item.emoji}
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="item-name font-display text-base sm:text-lg text-[#0F274A] leading-tight truncate">${item.name}</h3>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#1B4379]/10 text-[#1B4379] uppercase">${item.unit}</span>
+                                        <button onclick="openEditModal(${item.id})" class="text-[11px] font-extrabold text-[#F5820D] hover:underline">Edit Harga</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bagian Kanan: Tombol Diskon 10% (Kiri Online) + Perbandingan 3 Toko -->
+                            <div class="flex items-stretch gap-2 flex-1">
+                                ${hasOnline ? `
+                                <button onclick="toggleDiscount(${item.id})" title="Potong harga Online 10%"
+                                    class="anime-btn px-2 sm:px-2.5 rounded-xl flex flex-col items-center justify-center leading-tight flex-shrink-0 transition-colors ${item.discount10 ? 'bg-[#991B1B] text-[#FFC800]' : 'bg-[#C82B19] hover:bg-[#a82213] text-white'}">
+                                    <span class="font-display text-[10px] sm:text-xs font-bold tracking-wide">DISKON</span>
+                                    <span class="font-display text-xs sm:text-sm font-bold">10%</span>
+                                    ${item.discount10 ? '<span class="text-[9px] font-black mt-0.5">AKTIF ✓</span>' : ''}
+                                </button>` : ''}
+
+                                <div class="grid grid-cols-3 gap-2 flex-1">
+                                    <!-- Online -->
+                                    <button onclick="${hasOnline ? `openBuyModal(${item.id}, 'online')` : `openEditModal(${item.id})`}" class="text-left rounded-xl p-2 sm:p-2.5 border-2 transition-colors ${!hasOnline ? 'bg-slate-100 border-dashed border-slate-300 opacity-75' : isOnlineBest ? 'bg-[#DCFCE7] border-[#16A34A] badge-best' : 'bg-[#F8FAFC] border-[#0F274A]/20 hover:border-[#0F274A]'}">
+                                        <div class="flex items-center justify-between gap-1">
+                                            <span class="text-[10px] sm:text-xs font-extrabold text-[#1B4379] truncate">🛒 Online</span>
+                                            ${isOnlineBest ? '<span class="text-[9px] font-black bg-[#16A34A] text-white px-1.5 py-0.5 rounded-full">TERMURAH</span>' : ''}
+                                        </div>
+                                        <div class="font-display text-xs sm:text-sm md:text-base font-bold ${!hasOnline ? 'text-slate-400 text-[11px] sm:text-xs' : isOnlineBest ? 'text-[#15803D]' : 'text-[#0F274A]'} mt-0.5">
+                                            ${hasOnline ? formatRp(effectiveOnline) : 'Tidak Tersedia'}
+                                        </div>
+                                        ${hasOnline && item.discount10 ? `<div class="text-[10px] font-bold text-slate-400 line-through">${formatRp(item.online)}</div>` : ''}
+                                    </button>
+
+                                    <!-- Toserba -->
+                                    <button onclick="${toserbaClosed ? `showToast('Toserba sedang TUTUP hari ini!', '🚫')` : hasToserba ? `openBuyModal(${item.id}, 'toserba')` : `openEditModal(${item.id})`}" class="text-left rounded-xl p-2 sm:p-2.5 border-2 transition-colors ${toserbaClosed ? 'bg-[#FEE2E2] border-[#C82B19] opacity-85' : !hasToserba ? 'bg-slate-100 border-dashed border-slate-300 opacity-75' : isToserbaBest ? 'bg-[#DCFCE7] border-[#16A34A] badge-best' : 'bg-[#F8FAFC] border-[#0F274A]/20 hover:border-[#0F274A]'}">
+                                        <div class="flex items-center justify-between gap-1">
+                                            <span class="text-[10px] sm:text-xs font-extrabold ${toserbaClosed ? 'text-[#C82B19]' : 'text-[#F5820D]'} truncate">🏬 Toserba</span>
+                                            ${toserbaClosed ? '<span class="text-[9px] font-black bg-[#C82B19] text-white px-1.5 py-0.5 rounded-full">TUTUP</span>' : isToserbaBest ? '<span class="text-[9px] font-black bg-[#16A34A] text-white px-1.5 py-0.5 rounded-full">TERMURAH</span>' : ''}
+                                        </div>
+                                        <div class="font-display text-xs sm:text-sm md:text-base font-bold ${toserbaClosed ? 'text-[#C82B19] line-through' : !hasToserba ? 'text-slate-400 text-[11px] sm:text-xs' : isToserbaBest ? 'text-[#15803D]' : 'text-[#0F274A]'} mt-0.5">
+                                            ${toserbaClosed ? 'TUTUP' : hasToserba ? formatRp(item.toserba) : 'Tidak Tersedia'}
+                                        </div>
+                                    </button>
+
+                                    <!-- Grosir Haji Maman -->
+                                    <button onclick="${grosirClosed ? `showToast('Grosir Haji Maman sedang TUTUP hari ini!', '🚫')` : hasGrosir ? `openBuyModal(${item.id}, 'grosir')` : `openEditModal(${item.id})`}" class="text-left rounded-xl p-2 sm:p-2.5 border-2 transition-colors ${grosirClosed ? 'bg-[#FEE2E2] border-[#C82B19] opacity-85' : !hasGrosir ? 'bg-slate-100 border-dashed border-slate-300 opacity-75' : isGrosirBest ? 'bg-[#DCFCE7] border-[#16A34A] badge-best' : 'bg-[#F8FAFC] border-[#0F274A]/20 hover:border-[#0F274A]'}">
+                                        <div class="flex items-center justify-between gap-1">
+                                            <span class="text-[10px] sm:text-xs font-extrabold ${grosirClosed ? 'text-[#C82B19]' : 'text-[#16A34A]'} truncate">🏪 H. Maman</span>
+                                            ${grosirClosed ? '<span class="text-[9px] font-black bg-[#C82B19] text-white px-1.5 py-0.5 rounded-full">TUTUP</span>' : isGrosirBest ? '<span class="text-[9px] font-black bg-[#16A34A] text-white px-1.5 py-0.5 rounded-full">TERMURAH</span>' : ''}
+                                        </div>
+                                        <div class="font-display text-xs sm:text-sm md:text-base font-bold ${grosirClosed ? 'text-[#C82B19] line-through' : !hasGrosir ? 'text-slate-400 text-[11px] sm:text-xs' : isGrosirBest ? 'text-[#15803D]' : 'text-[#0F274A]'} mt-0.5">
+                                            ${grosirClosed ? 'TUTUP' : hasGrosir ? formatRp(item.grosir) : 'Tidak Tersedia'}
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            updateSummary();
+        }
+
+        // Hitung ulang Progress Bar & Total Harga
+        function updateSummary() {
+            const { toserbaClosed, grosirClosed } = getStoreOpenStatus();
+            const totalCount = items.length;
+            const checkedItems = items.filter(i => i.checked);
+            const checkedCount = checkedItems.length;
+            const percent = totalCount > 0 ? Math.round((checkedCount / totalCount) * 100) : 0;
+
+            document.getElementById('progressText').textContent = `${checkedCount} / ${totalCount}`;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+
+            const subtext = document.getElementById('progressSubtext');
+            if (totalCount === 0) {
+                subtext.textContent = "Belum ada barang di daftar.";
+            } else if (checkedCount === totalCount) {
+                subtext.textContent = "Yeay! Semua kulakan warung sudah selesai! 🎉";
+            } else {
+                subtext.textContent = `${totalCount - checkedCount} barang lagi belum masuk keranjang.`;
+            }
+
+            const targetItems = sumOnlyTodo ? items.filter(i => !i.checked) : items;
+            let sumOnline = 0, sumToserba = 0, sumGrosir = 0, sumBest = 0, sumMax = 0;
+
+            targetItems.forEach(item => {
+                const effectiveOnline = getEffectiveOnlinePrice(item);
+                if (effectiveOnline !== null) sumOnline += effectiveOnline;
+                if (!toserbaClosed && item.toserba !== null && item.toserba !== undefined) sumToserba += Number(item.toserba);
+                if (!grosirClosed && item.grosir !== null && item.grosir !== undefined) sumGrosir += Number(item.grosir);
+                const { minPrice, maxPrice } = getBestStore(item);
+                sumBest += minPrice;
+                sumMax += maxPrice;
+            });
+
+            document.getElementById('totalBestPrice').textContent = formatRp(sumBest);
+            document.getElementById('totalSavings').textContent = `Hemat ${formatRp(sumMax - sumBest)} dibanding harga tertinggi!`;
+            document.getElementById('sumOnline').textContent = formatRp(sumOnline);
+            document.getElementById('sumToserba').textContent = toserbaClosed ? 'TUTUP' : formatRp(sumToserba);
+            document.getElementById('sumGrosir').textContent = grosirClosed ? 'TUTUP' : formatRp(sumGrosir);
+
+            // Hitung total harga barang yang akan dibeli dari klik toko untuk Sticky Bottom Bar
+            let cartTotalPrice = 0;
+            cartItems.forEach(entry => {
+                cartTotalPrice += entry.subtotal;
+            });
+            const stickyTotalEl = document.getElementById('stickyCheckedTotal');
+            const stickyCountEl = document.getElementById('stickyCheckedCount');
+            const clearCartBtn = document.getElementById('clearCartBtn');
+            if (stickyTotalEl) stickyTotalEl.textContent = formatRp(cartTotalPrice);
+            if (stickyCountEl) stickyCountEl.textContent = `${cartItems.length} item dipilih`;
+            if (clearCartBtn) clearCartBtn.classList.toggle('hidden', cartItems.length === 0);
+
+            // Update badge notifikasi diskon aktif
+            const discountedCount = items.filter(i => i.discount10 && i.online !== null).length;
+            const discountBanner = document.getElementById('discountNoticeBanner');
+            const discountText = document.getElementById('discountNoticeText');
+            if (discountBanner && discountText) {
+                if (discountedCount > 0) {
+                    discountBanner.classList.remove('hidden');
+                    discountText.textContent = `${discountedCount} barang sedang diskon 10% di harga Online! Klik tombol merah lagi jika promo sudah selesai.`;
+                } else {
+                    discountBanner.classList.add('hidden');
+                }
+            }
+
+            // Update badge status buka/tutup toko
+            const statusBadge = document.getElementById('storeStatusBadge');
+            if (statusBadge) {
+                if (toserbaClosed) {
+                    statusBadge.textContent = 'Toserba TUTUP';
+                    statusBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#FEE2E2] text-[#C82B19] border-2 border-[#C82B19]';
+                } else if (grosirClosed) {
+                    statusBadge.textContent = 'Grosir H. Maman TUTUP';
+                    statusBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#FEE2E2] text-[#C82B19] border-2 border-[#C82B19]';
+                } else {
+                    statusBadge.textContent = 'Semua toko buka';
+                    statusBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] border-2 border-[#16A34A]';
+                }
+            }
+        }
+
+        // Toggle centang barang (hanya menandai selesai dibeli, tidak menambah total sticky bottom)
+        window.toggleCheck = function(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            item.checked = !item.checked;
+            render();
+        };
+
+        // Pop-up input jumlah beli saat klik harga toko
+        window.openBuyModal = function(id, storeKey) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            let unitPrice = 0;
+            let storeLabel = '';
+            let unitLabel = 'pcs';
+            let questionText = 'Mau beli berapa pcs nih juragan?';
+
+            if (storeKey === 'online') {
+                unitPrice = getEffectiveOnlinePrice(item);
+                storeLabel = `🛒 Online • ${formatRp(unitPrice)} / pcs`;
+            } else if (storeKey === 'toserba') {
+                const isiPerDus = item.dusIsi || 1;
+                const hargaPerPcs = Number(item.toserba);
+                unitPrice = hargaPerPcs * isiPerDus;
+                storeLabel = `🏬 Toserba • ${formatRp(hargaPerPcs)} × ${isiPerDus} = ${formatRp(unitPrice)} / dus`;
+                unitLabel = 'dus';
+                questionText = 'Mau beli berapa dus nih juragan?';
+            } else if (storeKey === 'grosir') {
+                unitPrice = Number(item.grosir);
+                storeLabel = `🏪 Grosir Haji Maman • ${formatRp(unitPrice)} / pcs`;
+            }
+
+            pendingBuy = { id, name: item.name, storeKey, storeLabel, unitPrice, unitLabel };
+            document.getElementById('buyItemLabel').textContent = `${item.emoji} ${item.name}`;
+            document.getElementById('buyStoreLabel').textContent = storeLabel;
+            document.getElementById('buyQtyQuestion').textContent = questionText;
+            const qtyInput = document.getElementById('buyQtyInput');
+            qtyInput.value = 1;
+            document.getElementById('buySubtotalPreview').textContent = formatRp(unitPrice);
+            document.getElementById('buyModal').classList.remove('hidden');
+            setTimeout(() => qtyInput.focus(), 50);
+        };
+
+        document.getElementById('buyQtyInput').addEventListener('input', (e) => {
+            if (!pendingBuy) return;
+            const qty = Math.max(0, Number(e.target.value) || 0);
+            document.getElementById('buySubtotalPreview').textContent = formatRp(qty * pendingBuy.unitPrice);
+        });
+
+        function closeBuyModal() {
+            document.getElementById('buyModal').classList.add('hidden');
+            pendingBuy = null;
+        }
+        document.getElementById('closeBuyModalBtn').addEventListener('click', closeBuyModal);
+        document.getElementById('cancelBuyBtn').addEventListener('click', closeBuyModal);
+
+        document.getElementById('buyItemForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!pendingBuy) return;
+            const qty = Math.max(1, Number(document.getElementById('buyQtyInput').value) || 1);
+            const subtotal = qty * pendingBuy.unitPrice;
+            cartItems.push({
+                id: pendingBuy.id,
+                name: pendingBuy.name,
+                storeKey: pendingBuy.storeKey,
+                qty,
+                unitLabel: pendingBuy.unitLabel,
+                subtotal
+            });
+            showToast(`${pendingBuy.name} (${qty} ${pendingBuy.unitLabel}) masuk total belanja!`, '🛒');
+            closeBuyModal();
+            updateSummary();
+        });
+
+        document.getElementById('clearCartBtn').addEventListener('click', () => {
+            cartItems = [];
+            showToast('Daftar total belanja dikosongkan.', '🗑️');
+            updateSummary();
+        });
+
+        // Fungsi Pop-up Struk Belanjaan Anime Style
+        const receiptModal = document.getElementById('receiptModal');
+        const receiptModalContent = document.getElementById('receiptModalContent');
+
+        function renderReceipt() {
+            const listEl = document.getElementById('receiptItemsList');
+            const totalEl = document.getElementById('receiptGrandTotal');
+            const dayEl = document.getElementById('receiptDayLabel');
+
+            const dayName = currentDay.charAt(0).toUpperCase() + currentDay.slice(1);
+            dayEl.textContent = `Hari Belanja: ${dayName}`;
+
+            if (cartItems.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-8 space-y-2">
+                        <div class="text-4xl">🧾</div>
+                        <p class="font-display text-base text-[#0F274A]">Struk masih kosong nih, Juragan!</p>
+                        <p class="text-xs text-slate-500">Klik harga di Online, Toserba, atau H. Maman untuk memasukkan barang.</p>
+                    </div>
+                `;
+                totalEl.textContent = 'Rp 0';
+                return;
+            }
+
+            let grandTotal = 0;
+            listEl.innerHTML = cartItems.map((entry, idx) => {
+                grandTotal += entry.subtotal;
+                const storeBadge = entry.storeKey === 'online'
+                    ? 'bg-[#DBEAFE] text-[#1B4379] border-[#1B4379]'
+                    : entry.storeKey === 'toserba'
+                    ? 'bg-[#FFEDD5] text-[#C2410C] border-[#F5820D]'
+                    : 'bg-[#DCFCE7] text-[#15803D] border-[#16A34A]';
+                const storeName = entry.storeKey === 'online' ? 'Online' : entry.storeKey === 'toserba' ? 'Toserba' : 'H. Maman';
+
+                return `
+                    <div class="bg-white border-2 border-[#0F274A] rounded-2xl p-2.5 flex items-center justify-between gap-2 shadow-[0_2px_0_#0F274A]">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-display text-sm text-[#0F274A] truncate">${entry.name}</div>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                <span class="text-[10px] font-black px-1.5 py-0.5 rounded-md border ${storeBadge}">${storeName}</span>
+                                <span class="text-[11px] text-slate-600">${entry.qty} ${entry.unitLabel}</span>
+                            </div>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <div class="font-display text-sm font-bold text-[#0F274A]">${formatRp(entry.subtotal)}</div>
+                            <button type="button" onclick="removeCartItem(${idx})" class="text-[10px] font-extrabold text-[#C82B19] hover:underline">Hapus</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.textContent = formatRp(grandTotal);
+        }
+
+        window.removeCartItem = function(index) {
+            cartItems.splice(index, 1);
+            updateSummary();
+            renderReceipt();
+        };
+
+        function openReceiptModal() {
+            renderReceipt();
+            receiptModal.classList.remove('hidden');
+            receiptModalContent.classList.remove('animate-pop-in');
+            void receiptModalContent.offsetWidth;
+            receiptModalContent.classList.add('animate-pop-in');
+        }
+
+        function closeReceiptModal() {
+            receiptModal.classList.add('hidden');
+        }
+
+        document.getElementById('openReceiptBtn').addEventListener('click', openReceiptModal);
+        document.getElementById('closeReceiptModalBtn').addEventListener('click', closeReceiptModal);
+        document.getElementById('closeReceiptBtnBottom').addEventListener('click', closeReceiptModal);
+        receiptModal.addEventListener('click', (e) => {
+            if (e.target === receiptModal) closeReceiptModal();
+        });
+
+        // Toggle diskon 10% khusus harga Online
+        window.toggleDiscount = function(id) {
+            const item = items.find(i => i.id === id);
+            if (!item || item.online === null || item.online === undefined) return;
+            item.discount10 = !item.discount10;
+            if (item.discount10) {
+                showToast(`Diskon 10% aktif untuk ${item.name}! Klik tombol merah jika promo selesai.`, '🔔');
+            } else {
+                showToast(`Diskon 10% untuk ${item.name} dibatalkan.`, '↩️');
+            }
+            render();
+        };
+
+        // Modal Edit Harga
+        window.openEditModal = function(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            editingItemId = id;
+            document.getElementById('editItemLabel').textContent = `${item.emoji} ${item.name}`;
+            document.getElementById('editOnline').value = item.online !== null && item.online !== undefined ? item.online : '';
+            document.getElementById('editToserba').value = item.toserba !== null && item.toserba !== undefined ? item.toserba : '';
+            document.getElementById('editGrosir').value = item.grosir !== null && item.grosir !== undefined ? item.grosir : '';
+            document.getElementById('editModal').classList.remove('hidden');
+        };
+
+        document.getElementById('closeEditModalBtn').addEventListener('click', () => {
+            document.getElementById('editModal').classList.add('hidden');
+        });
+
+        document.getElementById('editPriceForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const item = items.find(i => i.id === editingItemId);
+            if (item) {
+                const onlineVal = document.getElementById('editOnline').value;
+                const toserbaVal = document.getElementById('editToserba').value;
+                const grosirVal = document.getElementById('editGrosir').value;
+
+                item.online = onlineVal === '' ? null : Number(onlineVal);
+                item.toserba = toserbaVal === '' ? null : Number(toserbaVal);
+                item.grosir = grosirVal === '' ? null : Number(grosirVal);
+                showToast(`Harga ${item.name} diperbarui!`, '💰');
+            }
+            document.getElementById('editModal').classList.add('hidden');
+            render();
+        });
+
+        document.getElementById('deleteItemBtn').addEventListener('click', () => {
+            const item = items.find(i => i.id === editingItemId);
+            items = items.filter(i => i.id !== editingItemId);
+            document.getElementById('editModal').classList.add('hidden');
+            showToast(`${item ? item.name : 'Barang'} dihapus`, '🗑️');
+            render();
+        });
+
+        // Pencarian
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            render();
+        });
+
+        // Tombol Hari (Senin - Minggu)
+        document.querySelectorAll('.day-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentDay = btn.dataset.day;
+                document.querySelectorAll('.day-btn').forEach(b => {
+                    b.classList.remove('bg-[#0F274A]', 'text-[#FFC800]');
+                    b.classList.add('bg-[#FFF7D6]', 'text-[#0F274A]');
+                });
+                btn.classList.remove('bg-[#FFF7D6]', 'text-[#0F274A]');
+                btn.classList.add('bg-[#0F274A]', 'text-[#FFC800]');
+
+                const { toserbaClosed, grosirClosed } = getStoreOpenStatus();
+                if (toserbaClosed) {
+                    showToast(`Hari ${btn.textContent}: Toserba TUTUP!`, '🚫');
+                } else if (grosirClosed) {
+                    showToast(`Hari ${btn.textContent}: Grosir Haji Maman TUTUP!`, '🚫');
+                } else {
+                    showToast(`Hari ${btn.textContent}: Semua toko buka.`, '✅');
+                }
+                render();
+            });
+        });
+
+        // Filter
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-[#0F274A]', 'text-[#FFC800]');
+                    b.classList.add('bg-[#FFF7D6]', 'text-[#0F274A]');
+                });
+                btn.classList.remove('bg-[#FFF7D6]', 'text-[#0F274A]');
+                btn.classList.add('bg-[#0F274A]', 'text-[#FFC800]');
+                render();
+            });
+        });
+
+        // Reset centang
+        document.getElementById('resetChecksBtn').addEventListener('click', () => {
+            items.forEach(i => i.checked = false);
+            showToast('Semua centang direset!', '🔄');
+            render();
+        });
+
+        // Toggle mode total (Semua vs Belum Dicentang)
+        document.getElementById('toggleSumMode').addEventListener('click', (e) => {
+            sumOnlyTodo = !sumOnlyTodo;
+            e.target.textContent = sumOnlyTodo ? 'Belum Dibeli' : 'Semua';
+            updateSummary();
+        });
+
+        // Modal Tambah Barang
+        const addModal = document.getElementById('addModal');
+        document.getElementById('openAddModalBtn').addEventListener('click', () => addModal.classList.remove('hidden'));
+        document.getElementById('closeAddModalBtn').addEventListener('click', () => addModal.classList.add('hidden'));
+        document.getElementById('cancelAddBtn').addEventListener('click', () => addModal.classList.add('hidden'));
+
+        // Modal Pop-up Disclaimer dengan Animasi
+        const disclaimerModal = document.getElementById('disclaimerModal');
+        const disclaimerModalContent = document.getElementById('disclaimerModalContent');
+        function openDisclaimerModal() {
+            disclaimerModal.classList.remove('hidden');
+            disclaimerModalContent.classList.remove('animate-pop-in');
+            void disclaimerModalContent.offsetWidth; // trigger ulang animasi
+            disclaimerModalContent.classList.add('animate-pop-in');
+        }
+        function closeDisclaimerModal() {
+            disclaimerModal.classList.add('hidden');
+        }
+        document.getElementById('openDisclaimerModalBtn').addEventListener('click', openDisclaimerModal);
+        document.getElementById('closeDisclaimerModalBtn').addEventListener('click', closeDisclaimerModal);
+        document.getElementById('okDisclaimerBtn').addEventListener('click', closeDisclaimerModal);
+        disclaimerModal.addEventListener('click', (e) => {
+            if (e.target === disclaimerModal) closeDisclaimerModal();
+        });
+
+        document.getElementById('addItemForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newItem = {
+                id: Date.now(),
+                name: document.getElementById('newItemName').value.trim(),
+                unit: document.getElementById('newItemUnit').value.trim() || 'pcs',
+                emoji: document.getElementById('newItemEmoji').value.trim() || '📦',
+                online: Number(document.getElementById('newPriceOnline').value) || 0,
+                toserba: Number(document.getElementById('newPriceToserba').value) || 0,
+                grosir: Number(document.getElementById('newPriceGrosir').value) || 0,
+                checked: false
+            };
+            items.unshift(newItem);
+            addModal.classList.add('hidden');
+            e.target.reset();
+            document.getElementById('newItemEmoji').value = '📦';
+            document.getElementById('newItemUnit').value = 'pcs';
+            showToast(`${newItem.name} ditambahkan!`, '🎉');
+            render();
+        });
+
+        // Tutup Pop-up Sambutan saat mengklik di bagian mana saja
+        const welcomeModal = document.getElementById('welcomeModal');
+        if (welcomeModal) {
+            welcomeModal.addEventListener('click', () => {
+                welcomeModal.classList.add('hidden');
+            });
+        }
+
+        // Inisialisasi awal
+        render();
+    </script>
+</body>
+</html>
